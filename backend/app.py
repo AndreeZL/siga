@@ -23,7 +23,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev_key")
 def get_db_connection():
     if not DATABASE_URL:
         raise RuntimeError("Configura la variable de entorno DATABASE_URL.")
-    return psycopg2.connect(DATABASE_URL, sslmode='require')
+    return psycopg2.connect(DATABASE_URL)
 
 
 def execute(query, params=None, fetchone=False, fetchall=False):
