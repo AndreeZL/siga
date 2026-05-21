@@ -333,44 +333,110 @@
 
 <div id="overlay-estructura" class="overlay">
     <div class="modal modal-large estructura-modal">
-        <h2>Estructura del sistema</h2>
+        <div class="estructura-header">
+            <div>
+                <p class="eyebrow estructura-eyebrow">Mapa académico</p>
+                <h2>Estructura del sistema</h2>
+                <p class="estructura-intro">Áreas, subáreas y grados organizados en una vista clara para administrar el colegio con rapidez.</p>
+            </div>
+            <button type="button" class="btn btn-secondary estructura-close" onclick="cerrarEstructura()">Cerrar</button>
+        </div>
+
+        <div class="estructura-stats">
+            <article class="estructura-stat">
+                <span>Áreas</span>
+                <strong>{{ areas|length }}</strong>
+            </article>
+            <article class="estructura-stat">
+                <span>Subáreas</span>
+                <strong>{{ subareas|length }}</strong>
+            </article>
+            <article class="estructura-stat">
+                <span>Grados</span>
+                <strong>{{ grados|length }}</strong>
+            </article>
+            <article class="estructura-stat">
+                <span>Asignaciones</span>
+                <strong>{{ estructura_grados|length }}</strong>
+            </article>
+        </div>
 
         <div class="structure-grid">
-            <section>
-                <h3>Áreas</h3>
+            <section class="structure-panel">
+                <div class="structure-panel-head">
+                    <h3>Áreas registradas</h3>
+                    <span>{{ areas|length }} activas</span>
+                </div>
                 {% for a in areas %}
                     <div class="area-item">
-                        <span>{{ a[1] }}</span>
+                        <div class="area-item-main">
+                            <span class="area-index">{{ loop.index }}</span>
+                            <span class="area-name">{{ a[1] }}</span>
+                        </div>
                         <form action="{{ url_for('eliminar_area', area_id=a[0]) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar esta área?')">
-                            <button type="submit" class="btn btn-danger">Eliminar</button>
+                            <button type="submit" class="btn btn-danger btn-compact">Eliminar</button>
                         </form>
                     </div>
                 {% else %}
-                    <p class="muted">Aún no hay áreas registradas.</p>
+                    <div class="structure-empty">Aún no hay áreas registradas.</div>
                 {% endfor %}
             </section>
 
-            <section>
-                <h3>Áreas y subáreas</h3>
+            <section class="structure-panel">
+                <div class="structure-panel-head">
+                    <h3>Áreas y subáreas</h3>
+                    <span>Vista agrupada</span>
+                </div>
                 {% for area, subarea in estructura_areas %}
-                    <p><strong>{{ area }}</strong>{% if subarea %} / {{ subarea }}{% endif %}</p>
+                    {% if loop.changed(area) %}
+                        {% if not loop.first %}
+                                </div>
+                            </article>
+                        {% endif %}
+                        <article class="structure-group">
+                            <div class="structure-group-title">{{ area }}</div>
+                            <div class="structure-chip-list">
+                    {% endif %}
+                    <span class="structure-chip {% if not subarea %}structure-chip-empty{% endif %}">
+                        {{ subarea if subarea else 'Sin subáreas' }}
+                    </span>
+                    {% if loop.last %}
+                            </div>
+                        </article>
+                    {% endif %}
                 {% else %}
-                    <p class="muted">Aún no hay estructura académica.</p>
+                    <div class="structure-empty">Aún no hay estructura académica.</div>
                 {% endfor %}
             </section>
 
-            <section>
-                <h3>Grados y subáreas</h3>
+            <section class="structure-panel">
+                <div class="structure-panel-head">
+                    <h3>Grados y subáreas</h3>
+                    <span>Cobertura por grado</span>
+                </div>
                 {% for grado, area, subarea in estructura_grados %}
-                    <p><strong>{{ grado }}</strong> / {{ area }} / {{ subarea }}</p>
+                    {% if loop.changed(grado) %}
+                        {% if not loop.first %}
+                                </div>
+                            </article>
+                        {% endif %}
+                        <article class="structure-group">
+                            <div class="structure-group-title">{{ grado }}</div>
+                            <div class="structure-line-list">
+                    {% endif %}
+                    <div class="structure-line">
+                        <span class="structure-line-area">{{ area }}</span>
+                        <span class="structure-line-separator"></span>
+                        <span class="structure-line-subarea">{{ subarea }}</span>
+                    </div>
+                    {% if loop.last %}
+                            </div>
+                        </article>
+                    {% endif %}
                 {% else %}
-                    <p class="muted">Aún no hay cursos asignados a grados.</p>
+                    <div class="structure-empty">Aún no hay cursos asignados a grados.</div>
                 {% endfor %}
             </section>
-        </div>
-
-        <div class="modal-actions">
-            <button type="button" class="btn btn-secondary" onclick="cerrarEstructura()">Cerrar</button>
         </div>
     </div>
 </div>
