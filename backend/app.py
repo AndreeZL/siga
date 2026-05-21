@@ -664,11 +664,9 @@ def vista_estructura():
     return render_template("estructura.html", areas=areas, grados=grados)
 
 
-if DATABASE_URL and os.environ.get("AUTO_INIT_DB", "true").lower() == "true":
-    inicializar_bd()
-
-
 if __name__ == "__main__":
     if not DATABASE_URL:
         raise RuntimeError("Configura DATABASE_URL antes de ejecutar la aplicación.")
+
+    inicializar_bd()
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
